@@ -1,0 +1,382 @@
+{
+  "meta": {
+    "count": 5000000,
+    "workers": 11,
+    "transport": "shared",
+    "backend": "relaxed-simd",
+    "setupMs": 25.53499999642372,
+    "proj4": "2.23.0",
+    "hardwareConcurrency": 11,
+    "chrome": "158.0.8127.36"
+  },
+  "rows": [
+    {
+      "name": "UTM 32N",
+      "engine": "utm",
+      "direction": "forward",
+      "method": "cached",
+      "ms": 987.8500000014901,
+      "firstMs": 1000.855000000447,
+      "times": [
+        985.445000000298,
+        992.660000000149,
+        987.8500000014901
+      ],
+      "maxErrorMm": 0
+    },
+    {
+      "name": "UTM 32N",
+      "engine": "utm",
+      "direction": "forward",
+      "method": "typed",
+      "ms": 18.04499999806285,
+      "firstMs": 20.41000000014901,
+      "times": [
+        18.239999998360872,
+        18.04499999806285,
+        17.905000001192093,
+        18.350000001490116,
+        18.03999999910593
+      ],
+      "maxErrorMm": 0.04188438865642433
+    },
+    {
+      "name": "UTM 32N",
+      "engine": "utm",
+      "direction": "forward",
+      "method": "resident",
+      "ms": 4.969999998807907,
+      "firstMs": 65.93999999761581,
+      "times": [
+        5.580000001937151,
+        4.355000000447035,
+        5.010000001639128,
+        4.969999998807907,
+        4.629999998956919
+      ],
+      "maxErrorMm": 0.04188438865642433
+    },
+    {
+      "name": "UTM 32N",
+      "engine": "utm",
+      "direction": "inverse",
+      "method": "cached",
+      "ms": 786.8849999979138,
+      "firstMs": 806.410000000149,
+      "times": [
+        781.269999999553,
+        788.695000000298,
+        786.8849999979138
+      ],
+      "maxErrorMm": 0
+    },
+    {
+      "name": "UTM 32N",
+      "engine": "utm",
+      "direction": "inverse",
+      "method": "typed",
+      "ms": 20.400000002235174,
+      "firstMs": 24.900000002235174,
+      "times": [
+        20.800000000745058,
+        20.79500000178814,
+        20.09000000357628,
+        20.390000000596046,
+        20.400000002235174
+      ],
+      "maxErrorMm": 0.040014017113607386
+    },
+    {
+      "name": "UTM 32N",
+      "engine": "utm",
+      "direction": "inverse",
+      "method": "resident",
+      "ms": 5.649999998509884,
+      "firstMs": 10.819999996572733,
+      "times": [
+        4.879999998956919,
+        7.4349999986588955,
+        6.644999999552965,
+        4.040000002831221,
+        5.649999998509884
+      ],
+      "maxErrorMm": 0.040014017113607386
+    },
+    {
+      "name": "Web Mercator",
+      "engine": "web-mercator",
+      "direction": "forward",
+      "method": "cached",
+      "ms": 342.554999999702,
+      "firstMs": 348.7800000011921,
+      "times": [
+        343.51500000059605,
+        342.554999999702,
+        342.51500000059605
+      ],
+      "maxErrorMm": 0
+    },
+    {
+      "name": "Web Mercator",
+      "engine": "web-mercator",
+      "direction": "forward",
+      "method": "typed",
+      "ms": 36.5,
+      "firstMs": 38.19999999925494,
+      "times": [
+        36.41999999806285,
+        37.41499999910593,
+        37.15500000119209,
+        36.315000001341105,
+        36.5
+      ],
+      "maxErrorMm": 0.002462419705201757
+    },
+    {
+      "name": "Web Mercator",
+      "engine": "web-mercator",
+      "direction": "forward",
+      "method": "resident",
+      "ms": 7.704999998211861,
+      "firstMs": 19.08999999985099,
+      "times": [
+        9.629999998956919,
+        7.704999998211861,
+        7.995000001043081,
+        7.399999998509884,
+        7.010000001639128
+      ],
+      "maxErrorMm": 0.002462419705201757
+    },
+    {
+      "name": "Web Mercator",
+      "engine": "web-mercator",
+      "direction": "inverse",
+      "method": "cached",
+      "ms": 394.160000000149,
+      "firstMs": 396.5999999977648,
+      "times": [
+        392.91999999806285,
+        394.160000000149,
+        396.56999999657273
+      ],
+      "maxErrorMm": 0
+    },
+    {
+      "name": "Web Mercator",
+      "engine": "web-mercator",
+      "direction": "inverse",
+      "method": "typed",
+      "ms": 36.32000000029802,
+      "firstMs": 36.42499999701977,
+      "times": [
+        36.4700000025332,
+        36.32000000029802,
+        36.394999999552965,
+        36.09499999880791,
+        36.09499999880791
+      ],
+      "maxErrorMm": 0.000014091923784321065
+    },
+    {
+      "name": "Web Mercator",
+      "engine": "web-mercator",
+      "direction": "inverse",
+      "method": "resident",
+      "ms": 6.285000000149012,
+      "firstMs": 10.779999997466803,
+      "times": [
+        5.785000000149012,
+        5.804999999701977,
+        6.285000000149012,
+        6.594999998807907,
+        6.455000001937151
+      ],
+      "maxErrorMm": 0.000014091923784321065
+    },
+    {
+      "name": "UTM 32N to Web Mercator",
+      "engine": "utm-web-mercator",
+      "direction": "forward",
+      "method": "cached",
+      "ms": 1045.265000000596,
+      "firstMs": 1044.2600000016391,
+      "times": [
+        1045.265000000596,
+        1043.4049999974668,
+        1047.8849999979138
+      ],
+      "maxErrorMm": 0
+    },
+    {
+      "name": "UTM 32N to Web Mercator",
+      "engine": "utm-web-mercator",
+      "direction": "forward",
+      "method": "typed",
+      "ms": 58.82499999925494,
+      "firstMs": 68.9700000025332,
+      "times": [
+        59.78999999910593,
+        60.41000000014901,
+        58.70999999716878,
+        58.82000000029802,
+        58.82499999925494
+      ],
+      "maxErrorMm": 0.11241067256839571
+    },
+    {
+      "name": "UTM 32N to Web Mercator",
+      "engine": "utm-web-mercator",
+      "direction": "forward",
+      "method": "resident",
+      "ms": 11.155000001192093,
+      "firstMs": 31.905000001192093,
+      "times": [
+        18.91000000014901,
+        12.75,
+        10.5,
+        11.155000001192093,
+        9.780000001192093
+      ],
+      "maxErrorMm": 0.11241067256839571
+    },
+    {
+      "name": "UTM 32N to Web Mercator",
+      "engine": "utm-web-mercator",
+      "direction": "inverse",
+      "method": "cached",
+      "ms": 1338.230000000447,
+      "firstMs": 1341.155000001192,
+      "times": [
+        1338.230000000447,
+        1331.0249999985099,
+        1340.7200000025332
+      ],
+      "maxErrorMm": 0
+    },
+    {
+      "name": "UTM 32N to Web Mercator",
+      "engine": "utm-web-mercator",
+      "direction": "inverse",
+      "method": "typed",
+      "ms": 86.48499999940395,
+      "firstMs": 88.42999999970198,
+      "times": [
+        87.83000000193715,
+        85.85499999672174,
+        85.45999999716878,
+        86.48499999940395,
+        86.55000000074506
+      ],
+      "maxErrorMm": 0.041888111874413575
+    },
+    {
+      "name": "UTM 32N to Web Mercator",
+      "engine": "utm-web-mercator",
+      "direction": "inverse",
+      "method": "resident",
+      "ms": 19.634999997913837,
+      "firstMs": 26.550000000745058,
+      "times": [
+        23.384999997913837,
+        21.010000001639128,
+        19.634999997913837,
+        18.37000000104308,
+        19.140000000596046
+      ],
+      "maxErrorMm": 0.041888111874413575
+    },
+    {
+      "name": "Lambert conformal conic",
+      "engine": "proj4",
+      "direction": "forward",
+      "method": "cached",
+      "ms": 850.7250000014901,
+      "firstMs": 812.480000000447,
+      "times": [
+        850.7250000014901,
+        850.0400000028312,
+        871.7899999991059
+      ],
+      "maxErrorMm": 0
+    },
+    {
+      "name": "Lambert conformal conic",
+      "engine": "proj4",
+      "direction": "forward",
+      "method": "typed",
+      "ms": 651.660000000149,
+      "firstMs": 674.125,
+      "times": [
+        654.5049999989569,
+        647.7100000008941,
+        651.660000000149,
+        638.054999999702,
+        660.160000000149
+      ],
+      "maxErrorMm": 0
+    },
+    {
+      "name": "Lambert conformal conic",
+      "engine": "proj4",
+      "direction": "forward",
+      "method": "resident",
+      "ms": 103.4400000013411,
+      "firstMs": 133.1900000013411,
+      "times": [
+        117.26500000059605,
+        103.4400000013411,
+        104.33999999985099,
+        96.82499999925494,
+        97.12999999895692
+      ],
+      "maxErrorMm": 0
+    },
+    {
+      "name": "Lambert conformal conic",
+      "engine": "proj4",
+      "direction": "inverse",
+      "method": "cached",
+      "ms": 2566.179999999702,
+      "firstMs": 2544.080000001937,
+      "times": [
+        2485.089999999851,
+        2566.179999999702,
+        2593.690000001341
+      ],
+      "maxErrorMm": 0
+    },
+    {
+      "name": "Lambert conformal conic",
+      "engine": "proj4",
+      "direction": "inverse",
+      "method": "typed",
+      "ms": 2259.894999999553,
+      "firstMs": 2323.364999998361,
+      "times": [
+        2272.120000001043,
+        2259.894999999553,
+        2246.080000001937,
+        2259.824999999255,
+        2273.114999998361
+      ],
+      "maxErrorMm": 0
+    },
+    {
+      "name": "Lambert conformal conic",
+      "engine": "proj4",
+      "direction": "inverse",
+      "method": "resident",
+      "ms": 314.554999999702,
+      "firstMs": 331.89000000059605,
+      "times": [
+        310.9650000035763,
+        321.8499999977648,
+        318.26500000059605,
+        314.554999999702,
+        300.92499999701977
+      ],
+      "maxErrorMm": 0
+    }
+  ]
+}

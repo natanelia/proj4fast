@@ -1,0 +1,8 @@
+node_modules/
+.tools/
+.scratch/
+.DS_Store
+*.tgz
+
+__pycache__/
+.venv/
