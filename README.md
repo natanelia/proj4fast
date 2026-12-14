@@ -222,7 +222,7 @@ Each method writes every output. The benchmark compares every result with proj4j
 
 ## Development and browser demo
 
-Use Node 24 and pnpm 11.25. The browser tests use an installed Chrome. Set `CHROME_PATH` to use another Chromium executable.
+Use Node 24 and pnpm 11.25. The benchmark and default browser tests use an installed Chrome. Set `CHROME_PATH` to use another Chromium executable.
 
 ```sh
 pnpm install --frozen-lockfile
@@ -236,9 +236,17 @@ pnpm bench:browser --transfer # simulate a non-isolated site
 pnpm bench:browser --transforms --full  # compiled CRS pairs
 ```
 
+To run the same integration suite on the other browser engines, install the matching Playwright test binaries.
+
+```sh
+pnpm exec playwright-core install firefox webkit
+pnpm test:browser --firefox
+pnpm test:browser --webkit
+```
+
 Set `POINTS` and `WORKERS` to tune the browser runner. The interactive page defaults to smaller proj4js samples and reports nanoseconds per point. Use `--full` for equal-sized trials. The benchmark compares identical inputs and outputs, excluding data generation, setup and accuracy checks from the timed sections.
 
-The [compatibility suite](test/compatibility.test.js) covers all 38 projection modules in the pinned proj4js release, forward and inverse, through both the package and the browser build. It also checks custom definitions, grid shifts, axis order, XYZM, error cases and tile boundaries. Chrome tests cover both transports, worker failures and the interactive converter. The optional `jsc -m test/jsc.mjs` check runs the browser bundle in the JavaScriptCore shell.
+The [compatibility suite](test/compatibility.test.js) covers all 38 projection modules in the pinned proj4js release, forward and inverse, through both the package and the browser build. It also checks custom definitions, grid shifts, axis order, XYZM, error cases and tile boundaries. Browser tests cover both transports, worker failures and the interactive converter. The optional `jsc -m test/jsc.mjs` check runs the browser bundle in the JavaScriptCore shell.
 
 ## Accuracy
 

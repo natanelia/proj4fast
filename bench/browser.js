@@ -1,19 +1,24 @@
-import { chromium } from 'playwright-core'
+import { chromium, firefox, webkit } from 'playwright-core'
 import assert from 'node:assert/strict'
 import { writeFile } from 'node:fs/promises'
 import { serve } from './serve.js'
 import { report } from './run.js'
 import { projections } from '../test/projections.js'
 
-const browser = await chromium.launch(process.env.CHROME_PATH
-  ? { executablePath: process.env.CHROME_PATH }
-  : { channel: 'chrome' })
+const testOnly = process.argv.includes('--test')
+const engines = [firefox, webkit].filter(engine => process.argv.includes('--' + engine.name()))
+if (engines.length > 1 || (engines.length && !testOnly)) {
+  throw new Error('Use either --firefox or --webkit with --test. Timing reports use Chrome.')
+}
+const engine = engines[0] ?? chromium
+const browser = await engine.launch(engine === chromium
+  ? (process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : { channel: 'chrome' })
+  : {})
 const options = {
   count: Number(process.env.POINTS || 5000000),
   workers: process.env.WORKERS === undefined ? undefined : Number(process.env.WORKERS),
   full: process.argv.includes('--full')
 }
-const testOnly = process.argv.includes('--test')
 const transforms = process.argv.includes('--transforms')
 const errors = []
 
@@ -231,7 +236,7 @@ async function checkProjections(page) {
 }
 
 try {
-  console.log('Chromium', browser.version())
+  console.log(engine.name(), browser.version())
   const isolated = !process.argv.includes('--transfer')
   await open(!isolated, async page => {
     await smoke(page)
