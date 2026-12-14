@@ -1,0 +1,10 @@
+* text=auto eol=lf
+dist/*.js linguist-generated=true
+src/coefficients.js linguist-generated=true
+src/kernels.js linguist-generated=true
+src/mercator-table.js linguist-generated=true
+tools/coefficients.json linguist-generated=true
+tools/mercator.json linguist-generated=true
+test/controls.json linguist-generated=true
+bench/*-shared.json linguist-generated=true
+bench/*-transfer.json linguist-generated=true

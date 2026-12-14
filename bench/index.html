@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>proj4fast · Coordinate converter and benchmark</title>
+  <link rel="stylesheet" href="/bench/style.css">
+  <script src="/proj4.js"></script>
+  <script type="module" src="/bench/page.js"></script>
+</head>
+<body>
+  <header>
+    <div class="top">
+      <strong><i aria-hidden="true"></i>proj4fast</strong>
+      <span>proj4js &nbsp; / &nbsp; Float64</span>
+    </div>
+  </header>
+  <main>
+    <section aria-labelledby="converter">
+      <div class="head">
+        <h1 id="converter">Coordinate converter</h1>
+        <div class="modes" role="group" aria-label="Conversion mode">
+          <button id="auto-mode" aria-pressed="true">Auto UTM</button>
+          <button id="custom-mode" aria-pressed="false">Custom CRS</button>
+        </div>
+      </div>
+      <div id="auto">
+      <p>Edit either pair to convert it. Geographic inputs select the UTM zone automatically.</p>
+      <div class="converter">
+        <div class="pair">
+          <div class="eyebrow">Geographic <span>EPSG 4326</span></div>
+          <label>Longitude <span>°</span><input type="number" step="any" id="lon" value="103.8198"></label>
+          <label>Latitude <span>°</span><input type="number" step="any" id="lat" value="1.3521"></label>
+        </div>
+        <div class="zone">
+          <label>Zone<input type="number" min="1" max="60" id="zone" value="48"></label>
+          <label>Hemisphere<select id="hem"><option value="N">North</option><option value="S">South</option></select></label>
+        </div>
+        <div class="pair">
+          <div class="eyebrow">UTM <span id="epsg"></span></div>
+          <label>Easting <span>m</span><input type="number" step="any" id="east"></label>
+          <label>Northing <span>m</span><input type="number" step="any" id="north"></label>
+        </div>
+      </div>
+      <p id="notice" role="status"></p>
+      </div>
+      <form id="custom" hidden>
+        <p>Enter a built-in EPSG code, PROJ string, WKT or PROJJSON. Use longitude first for geographic coordinates.</p>
+        <div class="custom-fields">
+          <div class="pair">
+            <label>Source CRS<textarea id="source" rows="3" required spellcheck="false">EPSG:4326</textarea></label>
+            <label>Input <span>X, Y, optional Z and M</span><textarea id="point" rows="2" required spellcheck="false">103.8198, 1.3521</textarea></label>
+          </div>
+          <button type="button" id="swap" aria-label="Swap coordinate systems and coordinates">⇄</button>
+          <div class="pair">
+            <label>Target CRS<textarea id="target" rows="3" required spellcheck="false">EPSG:3857</textarea></label>
+            <label>Output<textarea id="result" rows="2" readonly></textarea></label>
+          </div>
+        </div>
+        <div class="head">
+          <p id="details" role="status"></p>
+          <div class="actions">
+            <select id="preset" aria-label="Conversion example">
+              <option value="mercator">Web Mercator</option>
+              <option value="singapore">UTM 48N</option>
+              <option value="lambert">Lambert conformal conic</option>
+              <option value="geocentric">Geocentric XYZ</option>
+              <option value="custom">Custom</option>
+            </select>
+            <button type="submit" id="convert">Convert</button>
+          </div>
+        </div>
+      </form>
+    </section>
+    <section aria-labelledby="benchmark">
+      <div class="head">
+        <h2 id="benchmark">UTM benchmark</h2>
+        <div class="actions">
+          <select id="count" aria-label="Batch size">
+            <option value="50000">50,000 points</option>
+            <option value="500000">500,000 points</option>
+            <option value="5000000" selected>5,000,000 points</option>
+          </select>
+          <button id="run">Run benchmark</button>
+        </div>
+      </div>
+      <p id="status" role="status">Run on this device to measure throughput against proj4js.</p>
+      <div id="results" hidden>
+        <div class="metrics">
+          <div><small>Forward</small><b id="forward">…</b></div>
+          <div><small>Inverse</small><b id="inverse">…</b></div>
+          <div><small>Worker setup</small><b id="setup">…</b></div>
+        </div>
+        <div class="scroll">
+          <table>
+            <thead><tr><th>API</th><th>Points</th><th>Forward</th><th>Inverse</th></tr></thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+        <p class="caption">Top times use data already in the batch buffer. The table shows median nanoseconds per point after warmup. Speedups compare with a reused proj4 projection on the same input distribution. Grid rows repeat one latitude or northing for 2,500 points.</p>
+        <a href="#" download="proj4fast-results.json" id="save" hidden>Download timing samples ↓</a>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

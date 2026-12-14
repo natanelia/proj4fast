@@ -1,0 +1,66 @@
+{
+  "name": "proj4fast",
+  "version": "0.2.0",
+  "description": "Browser coordinate transformations with proj4js coverage, fast WGS84 UTM, WebAssembly SIMD and worker batches",
+  "type": "module",
+  "packageManager": "pnpm@11.25.0",
+  "exports": {
+    ".": {
+      "types": "./src/index.d.ts",
+      "default": "./src/index.js"
+    },
+    "./browser": {
+      "types": "./src/index.d.ts",
+      "default": "./dist/proj4fast.js"
+    },
+    "./utm": {
+      "types": "./src/utm.d.ts",
+      "default": "./src/utm.js"
+    }
+  },
+  "files": [
+    "src",
+    "dist",
+    "THIRD_PARTY_NOTICES.md"
+  ],
+  "sideEffects": false,
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "build": "node tools/build.js && node tools/bundle.js",
+    "bench": "node bench/node.js",
+    "serve": "node bench/serve.js",
+    "bench:browser": "node bench/browser.js",
+    "typecheck": "tsc --noEmit --target es2022 --module nodenext --strict test/types.ts",
+    "test:browser": "node bench/browser.js --test",
+    "check": "pnpm build && pnpm typecheck && pnpm test"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "playwright-core": "^1.56.0",
+    "typescript": "^5.9.3",
+    "wabt": "^1.0.37"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/natanelia/proj4fast.git"
+  },
+  "homepage": "https://github.com/natanelia/proj4fast#readme",
+  "bugs": {
+    "url": "https://github.com/natanelia/proj4fast/issues"
+  },
+  "keywords": [
+    "proj4",
+    "coordinates",
+    "projection",
+    "utm",
+    "web-mercator",
+    "wasm",
+    "simd",
+    "gis"
+  ],
+  "types": "./src/index.d.ts",
+  "dependencies": {
+    "proj4": "2.23.0"
+  },
+  "license": "MIT"
+}
