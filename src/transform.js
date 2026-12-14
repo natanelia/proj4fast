@@ -1,4 +1,4 @@
-import proj4 from 'proj4'
+import proj4 from './proj4.js'
 import { utm } from './utm.js'
 import { checkPair, checkViews } from './views.js'
 import { batchPlan } from './batch.js'

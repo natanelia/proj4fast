@@ -7,9 +7,7 @@ const options = {
   bundle: true, format: 'esm', minify: true, outdir: 'dist',
   platform: 'browser', target: 'es2020', legalComments: 'inline',
   // Preserve embedded newlines in upstream error messages as escapes.
-  supported: { 'template-literal': false },
-  // Use the official release bundle, including its version and projection set.
-  mainFields: ['main', 'module']
+  supported: { 'template-literal': false }
 }
 
 // Keep the full proj4js runtime out of the UTM worker's startup path.

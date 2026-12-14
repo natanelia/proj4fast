@@ -40,7 +40,7 @@ npm install https://github.com/natanelia/proj4fast/archive/refs/heads/main.tar.g
 
 | Import | Use |
 | --- | --- |
-| `proj4fast` | ESM package with a pinned proj4js dependency, shared with your app when deduplicated |
+| `proj4fast` | ESM package with a pinned dependency on the published proj4js build |
 | `proj4fast/browser` | Self-contained browser bundle with its own proj4js registry |
 | `proj4fast/utm` | Lightweight UTM code without loading proj4js |
 

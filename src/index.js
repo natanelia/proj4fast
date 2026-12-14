@@ -1,6 +1,6 @@
 // The default export is the complete, unmodified proj4js API. The named
 // exports share that instance's registry, grids and projection extensions.
-import proj4 from 'proj4'
+import proj4 from './proj4.js'
 
 export default proj4
 export { proj4 }

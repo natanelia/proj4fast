@@ -1,4 +1,4 @@
-import proj4 from 'proj4'
+import proj4 from './proj4.js'
 
 // Workers have an independent proj4js registry. Only ship a PROJ string
 // when it reconstructs the same built-in projection and requires no grid,
