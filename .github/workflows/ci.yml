@@ -28,7 +28,14 @@ jobs:
       - run: pnpm test:browser
         env:
           CHROME_PATH: /usr/bin/google-chrome
+      - run: pnpm test:site
+        env:
+          CHROME_PATH: /usr/bin/google-chrome
       - run: pnpm pack
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        if: github.ref == 'refs/heads/main'
+        with:
+          path: .scratch/site
 
   accuracy:
     name: Independent PROJ accuracy sweep
@@ -47,3 +54,23 @@ jobs:
       - run: 'python -m pip install --only-binary=:all: -r tools/requirements.txt'
       - run: python tools/verify.py
       - run: python tools/verify_mercator.py
+
+  deploy:
+    name: Publish documentation
+    needs: [test, accuracy]
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - name: Deploy verified site
+        id: pages
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
