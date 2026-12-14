@@ -275,8 +275,8 @@ test('local compiled batches process a prefix, yield, reject concurrent work and
   await assert.rejects(batch.inverse(c), /already running/)
   const result = await job
   assert.equal(result.length, 140000)
-  assert.deepEqual([...batch.data.slice(-2)], [3, 3])
-  assert.deepEqual([...batch.data.slice(0, 2)], c.forward(3, 3))
+  assert.deepEqual([...batch.data.subarray(-2)], [3, 3])
+  assert.deepEqual([...batch.data.subarray(0, 2)], c.forward(3, 3))
   await assert.rejects(batch.forward({ meridian: 9, falseNorthing: 0 }), TypeError)
   const cancel = batch.inverse(c, 70000)
   batch.close()

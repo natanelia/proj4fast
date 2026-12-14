@@ -27,7 +27,7 @@ function update(inverse) {
     el('epsg').textContent = 'EPSG ' + projection.epsg
     note.className = ''
     note.textContent = 'Zone ' + projection.zone + projection.hemisphere +
-      ' · Central meridian ' + projection.meridian + '° · Metres from the WGS84 projection'
+      ' · Central meridian ' + projection.meridian + '°'
   } catch (error) {
     note.className = 'error'
     note.textContent = error.message

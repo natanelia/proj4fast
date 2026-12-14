@@ -1,10 +1,8 @@
-import { mkdir, readFile, writeFile, copyFile, unlink } from 'node:fs/promises'
+import { mkdir, readFile, writeFile, copyFile } from 'node:fs/promises'
 import { createRequire } from 'node:module'
 import { dirname, join } from 'node:path'
-import { build } from 'esbuild'
 import { marked } from 'marked'
 import hljs from 'highlight.js'
-import { feature } from 'topojson-client'
 
 const output = '.scratch/site/'
 const read = path => readFile(path, 'utf8')
@@ -17,27 +15,12 @@ for (const file of ['mark.svg', 'style.css', 'ui.js']) await copy('site/' + file
 for (const file of ['utm.js', 'proj4fast.js', 'worker.js']) await copy('dist/' + file)
 for (const file of ['style.css', 'page.js']) await copy('bench/' + file)
 await copy('node_modules/proj4/dist/proj4.js', 'bench/proj4.js')
-await write('bench/index.html', (await read('bench/index.html'))
-  .replaceAll('"/bench/', '"./').replace('"/proj4.js"', '"./proj4.js"')
-  .replace('<strong>', '<a href="../" style="color:inherit;text-decoration:none"><strong>')
-  .replace('</strong>', '</strong></a>'))
 await write('bench/run.js', (await read('bench/run.js')).replace('../src/utm.js', '../dist/utm.js'))
 
 const sans = 'node_modules/@fontsource-variable/manrope'
 const mono = 'node_modules/@fontsource/ibm-plex-mono'
 await copy(sans + '/files/manrope-latin-wght-normal.woff2', 'sans.woff2')
 await copy(mono + '/files/ibm-plex-mono-latin-400-normal.woff2', 'mono.woff2')
-const atlas = await json('node_modules/world-atlas/land-110m.json')
-await write('land.json', JSON.stringify(feature(atlas, atlas.objects.land),
-  (_, n) => typeof n === 'number' ? Math.round(n * 1000) / 1000 : n))
-await build({
-  stdin: {
-    contents: await read('site/globe.js'),
-    resolveDir: join(process.cwd(), output),
-  },
-  external: ['./dist/utm.js'], bundle: true, minify: true, format: 'esm', outfile: output + 'globe.js',
-})
-await unlink(output + 'land.json')
 const geo = import.meta.resolve('d3-geo')
 const array = createRequire(geo).resolve('d3-array')
 const internmap = createRequire(array).resolve('internmap')
@@ -47,7 +30,17 @@ const notices = ['LICENSE', 'THIRD_PARTY_NOTICES.md', sans + '/LICENSE', mono + 
 await write('licenses.txt', (await Promise.all(notices.map(read))).join('\n\n'))
 
 const layout = await read('site/layout.html')
-const page = (title, body) => layout.replace('{{title}}', title).replace('{{body}}', () => body)
+function page(title, body, { root = './', head = '' } = {}) {
+  return layout.replaceAll('{{root}}', root).replace('{{head}}', head)
+    .replace('{{title}}', title).replace('{{body}}', () => body)
+}
+
+await write('bench/index.html', page('Playground · proj4fast', await read('bench/index.html'), {
+  root: '../',
+  head: `<link rel="stylesheet" href="./style.css">
+  <script src="./proj4.js"></script>
+  <script type="module" src="./page.js"></script>`,
+}))
 const { rows } = await json('bench/results-shared.json')
 const methods = { cached: 'Reused proj4js', scalar: 'Scalar calls', typed: 'Typed arrays',
   copied: 'Shared pool + copies', resident: 'Shared pool in place' }

@@ -1,5 +1,5 @@
 import { geoOrthographic, geoPath, geoGraticule, geoDistance } from 'd3-geo'
-import land from './land.json'
+import land from 'virtual:land'
 import { utmFor } from './dist/utm.js'
 
 const $ = id => document.getElementById(id)

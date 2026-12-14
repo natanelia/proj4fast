@@ -70,11 +70,13 @@ An independent PROJ 9.8.1 sweep over 5,484,415 points per direction and backend 
 
 ## Development and browser demo
 
-Use Node 24, pnpm 11.25 and Chrome. Set `CHROME_PATH` for another Chromium executable.
+Use Node 24.15+, pnpm 12.29 and Chrome. The build uses Vite+ for browser bundles, the site, linting and Vitest. Set `CHROME_PATH` for another Chromium executable.
 
 ```sh
 pnpm install --frozen-lockfile
 pnpm check           # build, types, Node tests and TanStack Oracles
+pnpm test:package    # install the npm tarball in a clean TypeScript project
+pnpm release:check   # run all pre-release checks
 pnpm test:stress     # 25× generated oracle runs
 pnpm test:gaps       # mutation analysis of UTM and buffer validation
 pnpm test:browser    # worker and browser integration

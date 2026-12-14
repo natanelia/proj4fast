@@ -5,27 +5,28 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>{{title}}</title>
   <meta name="description" content="Convert coordinates from WGS84 to UTM, Web Mercator and custom projections in JavaScript. Explore working examples, independent accuracy checks and browser benchmarks.">
-  <link rel="icon" href="./mark.svg">
-  <link rel="preload" href="./sans.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./style.css">
-  <script type="module" src="./ui.js"></script>
+  <link rel="icon" href="{{root}}mark.svg">
+  <link rel="preload" href="{{root}}sans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="{{root}}style.css">
+  <script type="module" src="{{root}}ui.js"></script>
+  {{head}}
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
   <header><div class="wrap nav">
-    <a class="brand" href="./"><img src="./mark.svg" width="36" height="36" alt="">proj4fast</a>
+    <a class="brand" href="{{root}}"><img src="{{root}}mark.svg" width="36" height="36" alt="">proj4fast</a>
     <nav aria-label="Main">
-      <a href="./docs.html">Docs</a>
-      <a href="./#performance">Benchmarks</a>
-      <a href="./bench/">Playground</a>
+      <a href="{{root}}docs.html">Docs</a>
+      <a href="{{root}}#performance">Benchmarks</a>
+      <a href="{{root}}bench/">Playground</a>
     </nav>
     <a class="github" href="https://github.com/natanelia/proj4fast">
       <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a11.8 11.8 0 0 0-3.7 23c.6.1.8-.3.8-.6v-2.3c-3.3.7-4-1.4-4-1.4-.5-1.4-1.3-1.7-1.3-1.7-1.1-.8.1-.8.1-.8 1.2.1 1.8 1.3 1.8 1.3 1.1 1.8 2.8 1.3 3.5 1 .1-.7.4-1.2.7-1.5-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.3-3.2-.1-.3-.6-1.5.1-3.2 0 0 1-.4 3.3 1.2a11.4 11.4 0 0 1 6 0c2.3-1.6 3.3-1.2 3.3-1.2.7 1.7.2 2.9.1 3.2.8.8 1.3 1.9 1.3 3.2 0 4.6-2.8 5.6-5.5 5.9.5.4.8 1.1.8 2.2v3.2c0 .3.2.7.8.6A11.8 11.8 0 0 0 12 .5Z"/></svg>GitHub ↗
     </a>
   </div></header>
   <main id="main">{{body}}</main>
-  <footer><div class="wrap"><a class="brand" href="./"><img src="./mark.svg" width="28" height="28" alt="">proj4fast</a>
-    <a href="./docs.html#property-tests">Testing</a><a href="./licenses.txt">Licenses</a>
+  <footer><div class="wrap"><a class="brand" href="{{root}}"><img src="{{root}}mark.svg" width="28" height="28" alt="">proj4fast</a>
+    <a href="{{root}}docs.html#property-tests">Testing</a><a href="{{root}}licenses.txt">Licenses</a>
     <a href="https://github.com/natanelia/proj4fast/issues">Report an issue ↗</a>
   </div></footer>
 </body>
