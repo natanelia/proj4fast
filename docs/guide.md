@@ -211,13 +211,15 @@ Each method writes every output. The benchmark compares every result with proj4j
 
 ## Development and browser demo
 
-Use Node 24 and pnpm 11.25. The benchmark and default browser tests use an installed Chrome. Set `CHROME_PATH` to use another Chromium executable.
+Use Node 24.15+ and pnpm 12.29. The build uses Vite+ for browser bundles, the site, linting and Vitest. The benchmark and default browser tests use an installed Chrome. Set `CHROME_PATH` to use another Chromium executable.
 
 ```sh
 pnpm install --frozen-lockfile
 pnpm check                    # rebuild, type-check, run Node and oracle tests
 pnpm test:browser
 pnpm test:oracles             # fixed and fresh generated histories
+pnpm test:package    # install the npm tarball in a clean TypeScript project
+pnpm release:check   # run all pre-release checks
 pnpm test:stress              # 25× the oracle campaign budget
 pnpm test:gaps                # mutation report for the UTM API and buffer checks
 pnpm test:site                # Chrome smoke tests against the Pages build

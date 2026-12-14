@@ -1,27 +1,30 @@
-import { build } from 'esbuild'
-import { readFile, writeFile } from 'node:fs/promises'
+import { readFileSync } from 'node:fs'
 
-const license = await readFile('LICENSE', 'utf8')
+const license = readFileSync('LICENSE', 'utf8')
+const notices = readFileSync('THIRD_PARTY_NOTICES.md', 'utf8')
+
+// Build separate entry points so the small UTM module can run on its own.
+// The worker only requests the general proj4js engine when a job needs it.
 const options = {
+  format: 'esm', platform: 'browser', target: 'es2020',
+  minify: true, clean: false, dts: false, fixedExtension: false,
   banner: { js: '/*!\n' + license + '*/' },
-  bundle: true, format: 'esm', minify: true, outdir: 'dist',
-  platform: 'browser', target: 'es2020', legalComments: 'inline',
-  // Preserve embedded newlines in upstream error messages as escapes.
-  supported: { 'template-literal': false }
 }
 
-// Keep the full proj4js runtime out of the UTM worker's startup path.
-await build({
-  ...options, entryPoints: { utm: 'src/utm.js', worker: 'src/worker.js' },
-  plugins: [{
-    name: 'lazy-general-transform',
-    setup(builder) {
-      builder.onResolve({ filter: /^\.\/index\.js$/ }, () => ({
-        path: './proj4fast.js', external: true
-      }))
-    }
-  }]
-})
-const notices = await readFile('THIRD_PARTY_NOTICES.md', 'utf8')
-const result = await build({ ...options, entryPoints: { proj4fast: 'src/index.js' }, write: false })
-await writeFile('dist/proj4fast.js', '/*!\n' + notices + '*/\n' + result.outputFiles[0].text)
+export default [
+  {
+    ...options, entry: { proj4fast: 'src/index.js' },
+    deps: { alwaysBundle: [/^proj4\//], onlyBundle: ['proj4'] },
+    banner: { js: '/*!\n' + notices + '\n' + license + '*/' },
+  },
+  { ...options, entry: { utm: 'src/utm.js' } },
+  {
+    ...options, entry: { worker: 'src/worker.js' },
+    plugins: [{
+      name: 'lazy-general-transform',
+      resolveId(id) {
+        if (id === './index.js') return { id: './proj4fast.js', external: true }
+      },
+    }],
+  },
+]

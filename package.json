@@ -1,9 +1,34 @@
 {
   "name": "proj4fast",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Browser coordinate transformations with proj4js coverage, fast WGS84 UTM, WebAssembly SIMD and worker batches",
+  "keywords": [
+    "coordinates",
+    "gis",
+    "proj4",
+    "projection",
+    "simd",
+    "utm",
+    "wasm",
+    "web-mercator"
+  ],
+  "homepage": "https://natanelia.github.io/proj4fast/",
+  "bugs": {
+    "url": "https://github.com/natanelia/proj4fast/issues"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/natanelia/proj4fast.git"
+  },
+  "files": [
+    "src",
+    "dist",
+    "THIRD_PARTY_NOTICES.md"
+  ],
   "type": "module",
-  "packageManager": "pnpm@11.25.0",
+  "sideEffects": false,
+  "types": "./src/index.d.ts",
   "exports": {
     ".": {
       "types": "./src/index.d.ts",
@@ -18,65 +43,49 @@
       "default": "./src/utm.js"
     }
   },
-  "files": [
-    "src",
-    "dist",
-    "THIRD_PARTY_NOTICES.md"
-  ],
-  "sideEffects": false,
   "scripts": {
     "test": "node --test test/*.test.js",
-    "build": "node tools/build.js && node tools/bundle.js",
+    "build": "node tools/build.js && vp pack",
     "bench": "node bench/node.js",
-    "serve": "node bench/serve.js",
-    "bench:browser": "node bench/browser.js",
+    "serve": "pnpm site:build && node bench/serve.js",
+    "bench:browser": "pnpm site:build && node bench/browser.js",
     "typecheck": "tsc --noEmit --target es2022 --module nodenext --strict test/types.ts",
-    "test:browser": "node bench/browser.js --test",
-    "check": "pnpm build && pnpm typecheck && pnpm test && pnpm test:oracles",
-    "test:oracles": "vitest run",
-    "test:stress": "ORACLE_RUNS_MULTIPLIER=25 vitest run",
+    "test:browser": "pnpm site:build && node bench/browser.js --test",
+    "check": "pnpm build && pnpm lint && pnpm typecheck && pnpm test && pnpm test:oracles",
+    "test:oracles": "vp test run",
+    "test:stress": "ORACLE_RUNS_MULTIPLIER=25 vp test run",
     "test:gaps": "oracle-gaps --package . --source src/views.js,src/utm.js --contexts 4",
-    "site:build": "node tools/build-site.js",
+    "site:build": "vp build && node tools/build-site.js",
     "site:serve": "pnpm site:build && node tools/serve-site.js",
-    "test:site": "pnpm site:build && node test/site.mjs"
+    "test:site": "pnpm site:build && node test/site.mjs",
+    "lint": "vp lint --deny-warnings src test bench site tools vite.config.ts vitest.config.js",
+    "test:package": "publint --strict && node test/package.mjs",
+    "release:check": "pnpm check && pnpm test:stress && pnpm test:browser && pnpm test:site && pnpm test:package"
+  },
+  "dependencies": {
+    "proj4": "2.23.0"
   },
   "devDependencies": {
     "@fontsource-variable/manrope": "5.3.2",
     "@fontsource/ibm-plex-mono": "5.3.2",
     "@tanstack/oracles": "0.0.7",
     "d3-geo": "3.1.2",
-    "esbuild": "^0.28.2",
+    "esbuild": "0.28.2",
     "fast-check": "4.11.0",
     "highlight.js": "11.12.0",
     "marked": "18.4.1",
-    "playwright-core": "^1.56.0",
+    "playwright-core": "1.66.0",
+    "publint": "0.3.25",
     "topojson-client": "3.1.0",
-    "typescript": "^5.9.3",
-    "vitest": "4.1.9",
-    "wabt": "^1.0.37",
+    "typescript": "7.0.2",
+    "vite-plus": "1.10.0",
+    "vitest": "5.1.2",
+    "wabt": "1.0.39",
     "world-atlas": "2.0.2"
   },
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/natanelia/proj4fast.git"
-  },
-  "homepage": "https://natanelia.github.io/proj4fast/",
-  "bugs": {
-    "url": "https://github.com/natanelia/proj4fast/issues"
-  },
-  "keywords": [
-    "proj4",
-    "coordinates",
-    "projection",
-    "utm",
-    "web-mercator",
-    "wasm",
-    "simd",
-    "gis"
-  ],
-  "types": "./src/index.d.ts",
-  "dependencies": {
-    "proj4": "2.23.0"
-  },
-  "license": "MIT"
+  "packageManager": "pnpm@12.29.0",
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  }
 }
