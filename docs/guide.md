@@ -117,7 +117,7 @@ p.forwardBatch(coordinates, metres) // separate output
 p.inverseBatch(metres)              // transform in place
 ```
 
-Both methods return the destination. The default is to overwrite the input. Views must have identical starting addresses or be disjoint. A larger output retains its unused tail. A reusable 64 KiB scratch tile keeps temporary space constant for ordinary arrays.
+Both methods return the destination. The default is to overwrite the input. Views must have identical starting addresses or be disjoint. A larger output retains its unused tail. A reusable 32 KiB scratch tile keeps temporary space constant for ordinary arrays.
 
 ## Large or repeated batches
 
@@ -148,7 +148,7 @@ try {
 - With existing data use `batch.data.set(input)`, then `await batch.forward(p, input.length / 2)`. Use the returned view directly or copy the result with `output.set(view)`. Use the view's own `byteOffset` and `byteLength`. Its underlying buffer may also contain the Wasm tables.
 - `batch.backend`, `batch.transport` and `batch.workers` report the selected implementation. Worker creation is amortized over repeated calls. For one short job use the synchronous typed-array API.
 - `createBatch(count, { workers: 0 })` keeps execution on the calling thread. Otherwise worker count defaults to the browser's hardware concurrency capped at 12, scaled down for small arrays. Up to 65,536 points run locally. Call `close()` when finished to stop the workers. Closing during a job rejects its promise and can leave a partially updated buffer.
-- When using `createTransform`, workers load the full engine on the first eligible job and reuse the last compiled pair. The pool checks that both definitions can be reconstructed from their PROJ strings. Grids, custom projection functions, supplied projection objects and other registry-dependent definitions stay on the calling thread. Large local conversions yield between chunks.
+- Workers can run checked WGS84/UTM pairs from `createTransform` without loading proj4js. A worker loads the full engine when it encounters an outlier or needs a different projection. If that import is blocked, the calling thread processes the untouched ranges. The pool checks that both definitions can be reconstructed from their PROJ strings. Grids, custom projection functions, supplied projection objects and other registry-dependent definitions stay on the calling thread. Large local conversions yield between chunks.
 
 ### Browser setup
 
@@ -165,7 +165,27 @@ Bundlers can rewrite the worker URL. If yours does not copy worker assets, serve
 
 ## Performance
 
-### Dedicated UTM
+### How close is UTM to the memory limit?
+
+Five million interleaved Float64 pairs occupy 80 MB. Even an in-place conversion reads and writes 160 MB in total. The [browser benchmark](../bench/ceiling.js) times a control that negates both doubles in every pair. It uses the same worker scheduling and transport as the projection. This measures the cost of a simple pass on that device. Browser scheduling, caches, power limits and other applications all affect it.
+
+The [shared-memory run](../bench/ceiling-shared.json) used Chrome 158 on an Apple M3 Pro with 11 workers, relaxed SIMD and zone 32N. Each cell shows **forward / inverse** median milliseconds for 5 million points. The previous build was `98ce8ab`. Dedicated UTM assumes valid input. The checked column uses `createTransform` and includes its domain checks.
+
+| Input | Memory pass | Previous UTM | Current UTM | Checked UTM | Reused proj4js |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Random | 1.415 / 1.315 | 2.345 / 2.835 | 2.355 / 2.475 | 2.675 / 3.260 | 961.530 / 770.190 |
+| Cluster | 1.375 / 1.420 | 2.355 / 2.665 | 1.685 / 2.090 | 2.050 / 2.680 | 962.290 / 760.450 |
+| Grid | 1.295 / 1.270 | 1.330 / 1.295 | 1.305 / 1.310 | 1.465 / 1.550 | 915.275 / 762.325 |
+
+A cluster stays within a single latitude or northing band. Compared with the previous build, its throughput improved by 40% forward and 28% inverse. Random forward and both grid directions changed by less than 2%. Grid throughput reached 99% and 97% of the memory pass. Random points reached 60% and 53%. A 1,000× speedup over a cached proj4js converter on these random inputs would require 0.962 ms forward and 0.770 ms inverse, both below the measured memory pass.
+
+The [ordinary-page run](../bench/ceiling-transfer.json) includes worker transfers. Random UTM took 4.9 / 4.0 ms against a 4.3 / 3.5 ms memory pass. Some grid timings varied by a few tenths of a millisecond in either direction. Use the transport you will deploy when measuring your own workload.
+
+Random inputs span 6°–12° E and 0°–84° N. The cluster narrows the latitude to 40.50°–40.92° N. Grid rows share a latitude or northing for 2,500 points. Random and clustered inverse tests start from proj4js outputs. Each optimized path runs five warmups and 21 timed trials in rotating order, with one pool active at a time. Reused proj4js runs one warmup and three timed trials. Each path checks every final output against the reference outside the timed section. Pool creation and input restoration are excluded.
+
+### Earlier full API measurements
+
+These tables and the homepage chart preserve the earlier run for comparison, including setup and copying costs. The current checked UTM path loads the general engine lazily.
 
 Headless Chrome 158 on an Apple M3 Pro, 11 workers, relaxed SIMD, proj4js 2.23.0. The full run used 5,000,000 random points in zone 32N for **every** row in both directions. Values are medians after warmup, with output written for every point. Throughput is hardware and browser dependent.
 
@@ -187,7 +207,7 @@ On a [separate run without cross-origin isolation](../bench/results-transfer.jso
 
 [Raw shared-memory results](../bench/results-shared.json) include individual timing samples. The test uses three trials for each full proj4js baseline, seven for scalar calls, nine for typed arrays and copied batches and fifteen for in-place batches. It checks a sample of outputs against proj4js after each measurement. The independent accuracy test below covers the whole validation dataset.
 
-### Compiled transforms
+### Earlier compiled transform measurements
 
 The [compiled transform run](../bench/transforms-shared.json) measures `createTransform` on five million points per row, using the same machine and a separate Chrome session. All times below are medians in milliseconds. Each cell gives **forward / inverse**. The worker pool had 11 workers with shared memory. Data was already in its buffer.
 
@@ -205,9 +225,9 @@ Each method writes every output. The benchmark compares every result with proj4j
 1. At build time, [tools/fit.py](../tools/fit.py) evaluates the [sixth-order Krüger equations](https://proj.org/en/stable/operations/projections/tmerc.html) for WGS84 at 55 decimal digits of working precision. It uses a tensor Chebyshev transform over latitude bands of 1.35° or northing bands of 150 km. The [UTM parameters](https://proj.org/en/stable/operations/projections/utm.html) are built in.
 2. The easting offset is odd in longitude offset and the northing is even. Factoring out the odd term makes the remaining polynomials share a basis. For the inverse, scaling easting by a quadratic that vanishes at both poles removes the rapidly growing longitude derivative from the fitted function.
 3. Each band retains 13 coefficient pairs in four rows of length 4, 4, 3 and 2. The runtime mirrors the positive-latitude table once. Each point then needs only a table lookup and arithmetic, with no trigonometry or iterative inversion.
-4. The Wasm kernel pairs the two output coordinates in a single `f64x2` vector, so arbitrary interleaved points need no lane gathers. It extracts the rounded band ID from binary64 mantissa bits and uses fused multiply-add where available. Consecutive points at identical latitude or northing share the four inner polynomial evaluations. The JavaScript implementation uses the same fit.
+4. The Wasm kernel pairs the two output coordinates in a single `f64x2` vector, so arbitrary interleaved points need no lane gathers. It extracts the rounded band ID from binary64 mantissa bits and uses fused multiply-add where available. Consecutive points at identical latitude or northing share the four inner polynomial evaluations. When points have different ordinates within a band, the kernel reuses all 13 coefficient pairs. Every point is checked before reuse, and half-band ties use the usual nearest-even lookup. The JavaScript implementation uses the same fit.
 5. With shared memory, workers claim 8,192-point chunks from an atomic cursor to balance fast and slow cores. On ordinary pages, workers exchange 65,536-point transfer buffers and use smaller local Wasm tiles.
-6. The checked UTM kernel validates a tile before its first write. Mixed tiles are split into valid spans, with outliers handled by proj4js. [Web Mercator](../tools/fit_mercator.py) uses degree-seven polynomials across bands of ⅔° or 640 km. The combined path runs the inverse and forward stages in the same output buffer.
+6. The checked UTM kernel tests eight points at a time, converts the valid prefix, then stops before the first outlier. JavaScript handles the exception and resumes SIMD on the remaining input. [Web Mercator](../tools/fit_mercator.py) uses degree-seven polynomials across bands of ⅔° or 640 km. The combined path runs the inverse and forward stages in the same output buffer.
 
 ## Development and browser demo
 
@@ -230,6 +250,8 @@ pnpm bench:browser            # Chrome, sampled baselines
 pnpm bench:browser --full     # five million points for every implementation
 pnpm bench:browser --transfer # simulate a non-isolated site
 pnpm bench:browser --transforms --full  # compiled CRS pairs
+pnpm bench:browser --ceiling  # compare resident transforms with a SIMD memory pass
+BASE_REV=98ce8ab pnpm bench:browser --ceiling --record  # also time a trusted local Git revision
 ```
 
 To run the same integration suite on the other browser engines, install the matching Playwright test binaries.

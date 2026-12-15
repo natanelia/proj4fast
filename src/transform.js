@@ -1,4 +1,5 @@
 import proj4 from './proj4.js'
+import { project, unproject } from './scalar.js'
 import { utm } from './utm.js'
 import { checkPair, checkViews } from './views.js'
 import { batchPlan } from './batch.js'
@@ -74,7 +75,10 @@ function direction(convert, plan, reverse, enforceAxis) {
     if (out !== undefined) checkPair(out)
     if (typeof x === 'number' && typeof y === 'number') {
       if (p && supported(x, y)) {
-        if (!composite) return reverse ? p.inverse(x, y, out) : p.forward(x, y, out)
+        // The numeric pair, output and UTM domain are already checked.
+        if (!composite) return reverse
+          ? unproject(x, y, p.meridian, p.falseNorthing, out, 0, true)
+          : project(x, y, p.meridian, p.falseNorthing, out, 0)
         if (reverse) {
           const pair = p.inverse(x, y, out)
           webPoint(false, pair[0], pair[1], pair, 0)

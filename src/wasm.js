@@ -1,3 +1,4 @@
+import { finishChecked, SIMD_POINTS } from './checked.js'
 import { fma, simd } from './kernels.js'
 import { coefficients, decode } from './table.js'
 import { scalarBatch } from './scalar.js'
@@ -39,11 +40,11 @@ export function allocate(count, shared) {
 }
 
 // Tile ordinary typed arrays through a reusable cache-sized Wasm buffer.
-const TILE = 4096
+const TILE = 2048
 let scratch
 // A fixed crossover avoids changing rounding behavior after warmup.
 export function transform(inverse, src, dst, meridian, north, fallback) {
-  if (src.length < 32) {
+  if (src.length < SIMD_POINTS * 2) {
     if (fallback) return fallback(src, dst)
     return scalarBatch(inverse, src, dst, meridian, north)
   }
@@ -55,19 +56,18 @@ export function transform(inverse, src, dst, meridian, north, fallback) {
     : (inverse ? exports.inverse : exports.forward)
   if (src.length <= data.length) {
     data.set(src)
-    const ok = run(DATA_OFFSET, DATA_OFFSET, DATA_OFFSET + src.byteLength, meridian, north)
-    if (fallback && !ok) return fallback(src, dst)
+    const end = DATA_OFFSET + src.byteLength
+    const next = run(DATA_OFFSET, DATA_OFFSET, end, meridian, north)
+    if (fallback && next !== end) finishChecked(run, data.buffer, next, end, meridian, north, fallback)
     dst.set(data.subarray(0, src.length))
     return dst
   }
   for (let i = 0; i < src.length; i += data.length) {
     const part = src.subarray(i, i + data.length)
     data.set(part)
-    const ok = run(DATA_OFFSET, DATA_OFFSET, DATA_OFFSET + part.byteLength, meridian, north)
-    if (fallback && !ok) {
-      fallback(part, dst.subarray(i, i + part.length))
-      continue
-    }
+    const end = DATA_OFFSET + part.byteLength
+    const next = run(DATA_OFFSET, DATA_OFFSET, end, meridian, north)
+    if (fallback && next !== end) finishChecked(run, data.buffer, next, end, meridian, north, fallback)
     dst.set(part.length === data.length ? data : data.subarray(0, part.length), i)
   }
   return dst

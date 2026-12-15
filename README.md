@@ -53,16 +53,15 @@ Use complete `Float64Array` records. The third batch argument sets the stride fo
 
 ## Performance
 
-Five million random points in zone 32N, warm medians in Chrome 158 on an Apple M3 Pro. The shared pool used 11 workers, relaxed SIMD and preloaded data. Its 24.74 ms setup cost is separate.
+Five million points in UTM zone 32N, measured in Chrome 158 on an Apple M3 Pro. The warm pool used 11 workers, shared memory, relaxed SIMD and preloaded data. Times exclude pool setup and copies into and out of the pool.
 
-| Dedicated UTM | Forward | Inverse |
-| --- | ---: | ---: |
-| Reused proj4js converter | 978.82 ms | 796.02 ms |
-| Synchronous typed arrays | 15.72 ms | 16.03 ms |
-| Shared pool, including copies | 7.15 ms | 7.63 ms |
-| Shared pool, in place | **2.68 ms** | **2.80 ms** |
+| Input | Forward | Inverse | Speedup vs reused proj4js, forward / inverse |
+| --- | ---: | ---: | ---: |
+| Random across the zone | 2.355 ms | 2.475 ms | 408× / 311× |
+| Nearby points with varying latitudes | 1.685 ms | 2.090 ms | 571× / 364× |
+| Grid with 2,500 points per row | 1.305 ms | 1.310 ms | 701× / 582× |
 
-In place, that was **365× forward and 284× inverse** versus reused proj4js. See the [full comparison](docs/guide.md#performance), [raw timings](bench/results-shared.json) and [browser setup](docs/guide.md#browser-setup) for the conditions and alternatives.
+For comparison, reading and negating both coordinates on the same grid took 1.295 ms and 1.270 ms. Random points still spend more time evaluating the projection. See the [methodology](docs/guide.md#performance), [raw timings](bench/ceiling-shared.json) and [browser setup](docs/guide.md#browser-setup). Run `pnpm bench:browser --ceiling` to measure your own machine.
 
 ## Accuracy
 

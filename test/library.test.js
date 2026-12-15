@@ -86,6 +86,49 @@ test('in-place, disjoint, tails, irregular repeated ordinates and tiled arrays',
   }
 })
 
+test('a clustered run can change bands or hit a half-band tie in any lane', () => {
+  for (const hemisphere of ['N', 'S']) {
+    const p = utm(32, hemisphere)
+    for (const inverse of [false, true]) {
+      const run = inverse ? 'inverseBatch' : 'forwardBatch'
+      const scale = inverse ? 150000 : 1.35
+      const offset = inverse ? p.falseNorthing : 0
+      for (const sign of [1, -1]) {
+        for (const split of [1, 2, 3, 4, 5, 6, 7, 15, 16, 17, 63, 2047, 2048, 2049]) {
+          const src = new Float64Array(2 * 2071)
+          for (let i = 0; i < src.length / 2; i++) {
+            src[2*i] = inverse ? 470000 + i * 10 : 6 + i / 500
+            const band = i === split ? 29.5 : i === split + 1 ? 28 : 29 + (i % 127) / 500
+            src[2*i+1] = offset + sign * band * scale
+          }
+          const dst = p[run](src.slice())
+          check(p, inverse, src, dst)
+        }
+      }
+    }
+  }
+})
+
+test('ordered tracks reuse successive bands across sign changes and ties', async () => {
+  const p = utm(32)
+  const pool = await createBatch(12001, { workers: 0 })
+  try {
+    for (const inverse of [false, true]) {
+      const { data } = pool
+      for (let i = 0; i < data.length / 2; i++) {
+        const t = (i - 6000) / 128
+        data[2 * i] = inverse ? 503000 : 9.05
+        data[2 * i + 1] = t * (inverse ? 150000 : 1.35)
+      }
+      const source = data.slice()
+      await pool[inverse ? 'inverse' : 'forward'](p)
+      check(p, inverse, source, data)
+    }
+  } finally {
+    pool.close()
+  }
+})
+
 test('exact half-band ties agree across scalar and batch paths', () => {
   const p = utm(32)
   for (const inverse of [false, true]) {

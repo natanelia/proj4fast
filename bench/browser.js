@@ -212,15 +212,51 @@ async function checkProjections(page) {
   }, projections)
   await page.unroute('**/dist/proj4fast.js', imports)
   assert.ok(workerImports > 0, 'The worker should have loaded the full module')
-  // Block the general module in a fresh pool. All workers must acknowledge
-  // preparation before the first write so local fallback never converts twice.
-  const block = route => route.abort()
+  // In a fresh pool, in-domain UTM must work without the general module.
+  // Block it for mixed UTM and other plans to exercise both fallback paths.
+  let blocked = 0
+  const block = route => { blocked++; return route.abort() }
   await page.route('**/dist/proj4fast.js', block)
   await page.evaluate(async () => {
     const { createTransform, createBatch } = await import('/dist/proj4fast.js')
-    const batch = await createBatch(70003, { workers: 2, workerURL: '/dist/worker.js' })
+    const pool = await createBatch(70003, { workers: 2 })
+    try {
+      if (pool.workers !== 2) throw new Error('Expected a fresh worker pool')
+      const p = createTransform('EPSG:4326', 'EPSG:32632')
+      pool.data.fill(9)
+      await pool.forward(p)
+      if (pool.data[0] !== 500000) throw new Error('In-domain UTM result')
+    } finally {
+      pool.close()
+    }
+  })
+  assert.equal(blocked, 0, 'In-domain UTM should not import the general library')
+  await page.evaluate(async () => {
+    const { createTransform, createBatch } = await import('/dist/proj4fast.js')
+    const batch = await createBatch(131089, { workers: 2, workerURL: '/dist/worker.js' })
     try {
       if (!batch.workers) throw new Error('Failed to load custom worker URL')
+      const utm = createTransform('EPSG:32632', 'EPSG:4326')
+      const { data } = batch
+      for (const inverse of [true, false]) {
+        for (let i = 0; i < data.length; i += 2) {
+          data[i] = inverse ? 9 + (i % 113) / 100 : 500000 + i % 3000
+          data[i+1] = inverse ? 40 + (i % 79) / 1000 : 4500000 + i % 8000
+        }
+        const dir = inverse ? 'inverse' : 'forward'
+        // Cover untouched prefixes, mixed tiles and partial transfers.
+        for (const index of [7, 9, 4096, 8190, 8191, 8192, 65535, 65537, 131083]) {
+          data[index*2] = inverse ? 17 : 1170000
+        }
+        const expected = data.slice()
+        utm[dir + 'Batch'](expected.subarray(0, -6))
+        await batch[dir](utm, data.length / 2 - 3)
+        for (let i = 0; i < data.length; i++) {
+          if (!(Math.abs(data[i] - expected[i]) < (inverse ? 1e-7 : 1e-12))) {
+            throw new Error('Blocked UTM fallback at ' + i)
+          }
+        }
+      }
       const p = createTransform('EPSG:4326', 'EPSG:3857')
       batch.data.fill(2)
       const expected = batch.data.slice()
@@ -231,6 +267,7 @@ async function checkProjections(page) {
       batch.close()
     }
   })
+  assert.ok(blocked > 0, 'Expected a blocked worker import')
   await page.unroute('**/dist/proj4fast.js', block)
   console.log('Browser projection registry and compiled batch tests passed')
 }
@@ -247,6 +284,16 @@ try {
     }
   })
   await open(isolated, async page => {
+    if (!testOnly && process.argv.includes('--ceiling')) {
+      const { ceiling } = await import('./ceiling.js')
+      const result = await ceiling(page, options)
+      result.meta.chrome = browser.version()
+      console.log(result.meta)
+      if (process.argv.includes('--record')) {
+        await writeFile('bench/ceiling-' + result.meta.transport + '.json', JSON.stringify(result, null, 2) + '\n')
+      }
+      return
+    }
     await smoke(page)
     if (testOnly) {
       await smoke(page, '/dist/proj4fast.js')
