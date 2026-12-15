@@ -88,11 +88,15 @@ pre,#output { font-size:15px; line-height:1.8; overflow:auto; padding:28px; tab-
 #performance { background:#eaf3e9 }
 .switch { gap:8px; margin:28px 0; font-size:14px; font-weight:700 }
 .switch button { padding:10px 16px }
-.bar { display:grid; grid-template-columns:190px 1fr 108px; align-items:center; gap:24px; padding:12px 0 }
+.bar { display:grid; grid-template-columns:150px 1fr 96px 165px 72px; align-items:center; gap:20px; padding:16px 0 }
+.bar+.bar { border-top:1px solid var(--line) }
+.bar span { font-weight:700 }
 .bar div { background:#d9e7de; border-radius:4px; overflow:hidden }
 .bar i { display:block; height:16px; background:var(--accent); min-width:1px }
-.bar:first-child i { background:#93ac9d }
-.bar strong { text-align:right; font-weight:400 }
+.bar strong,.bar small,.bar b { text-align:right; white-space:nowrap }
+.bar strong { font-weight:400 }
+.bar small { font:14px var(--mono); color:var(--muted) }
+.bar b { color:var(--accent); font-size:21px; font-weight:800 }
 .note { font-size:14px; margin-top:24px }
 .command { margin-top:34px; gap:16px }
 .command pre { padding:8px 0; white-space:pre-wrap; overflow-wrap:anywhere }
@@ -156,8 +160,11 @@ th { background:#e6f0e5; text-align:left }
   .terminal { margin-top:30px }
   pre,#output,.codehead,.command { font-size:13px; padding:16px }
   .switch button { font-size:13px; padding:8px 10px }
-  .bar { font-size:14px; grid-template-columns:1fr auto; gap:8px }
+  .bar { font-size:14px; grid-template-columns:auto 1fr; gap:8px }
+  .bar b { grid-area:1/2; font-size:18px }
   .bar div { grid-column:1/-1; grid-row:2 }
+  .bar strong { text-align:left }
+  .bar small { font-size:12px }
   footer .brand { width:100% }
   .docs { padding:30px 0 58px }
   aside { position:static; max-height:none; margin-bottom:36px }

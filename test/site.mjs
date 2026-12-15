@@ -1,7 +1,9 @@
 import { chromium } from 'playwright-core'
 import assert from 'node:assert/strict'
+import { readFile } from 'node:fs/promises'
 import { serveSite } from '../tools/serve-site.js'
 
+const benchmark = JSON.parse(await readFile('bench/ceiling-shared.json', 'utf8'))
 const browser = await chromium.launch(process.env.CHROME_PATH
   ? { executablePath: process.env.CHROME_PATH } : { channel: 'chrome' })
 const server = await serveSite()
@@ -20,6 +22,27 @@ async function layout(screen) {
     assert.ok(overflow <= 1, screen + ' overflows at ' + width + ' by ' + overflow)
   }
 }
+
+async function checkChart(direction) {
+  const series = page.locator('#chart [data-series]:visible')
+  assert.equal(await series.getAttribute('data-series'), direction)
+  assert.equal(await series.locator('.bar').count(), 3)
+  for (const layout of ['random', 'cluster', 'grid']) {
+    const row = benchmark.rows.find(r => r.direction === direction && r.layout === layout)
+    const { ms } = row.results.find(r => r.version === 'current' && r.method === 'utm')
+    const time = ms.toFixed(3) + ' ms'
+    const speedup = Math.round(row.cachedMs / ms) + '×'
+    const bar = series.locator(`[data-layout="${layout}"]`)
+    assert.equal(await bar.locator('strong').textContent(), time)
+    assert.equal(await bar.locator('small').textContent(), 'proj4js ' + row.cachedMs.toFixed(3) + ' ms')
+    assert.equal(await bar.locator('b').textContent(), speedup)
+    if (direction === 'forward' && layout === 'random') {
+      assert.deepEqual(await page.locator('.stats a[href="#performance"] strong').allTextContents(),
+        [time, speedup])
+    }
+  }
+}
+
 try {
   await page.goto(server.url)
   await layout('home')
@@ -33,8 +56,9 @@ try {
   await page.fill('#lat', '60')
   await page.fill('#lon', '4')
   assert.match(await page.innerText('#output'), /32632/)
+  await checkChart('forward')
   await page.click('[data-dir=inverse]')
-  assert.match(await page.innerText('#chart'), /796.02 ms/)
+  await checkChart('inverse')
   await page.click('nav a[href="./docs.html"]')
   await layout('docs')
   assert.deepEqual(await page.evaluate(() => Array.from(document.querySelectorAll('aside a'))
