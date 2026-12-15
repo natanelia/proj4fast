@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import fc from 'fast-check'
 import proj4 from 'proj4/dist/proj4-src.js'
-import { createTransform } from '../src/index.js'
+import { createBatch, createTransform } from '../src/index.js'
 import { projections } from './projections.js'
 
 test('mixed spans preserve order, source and guards across tile boundaries', () => {
@@ -57,5 +57,59 @@ test('generated XYZM batches match per-point proj4js in every registered module'
         const run = inverse ? fast.inverseBatch : fast.forwardBatch
         assert.deepEqual(run(data, undefined, 4), new Float64Array(expected.flat()), name)
       }), { seed: 4326, numRuns: 30 })
+  }
+})
+
+test('checked local arenas resume after consecutive exceptions and preserve the suffix', async () => {
+  const batch = await createBatch(70013, { workers: 0 })
+  const { data } = batch
+  try {
+    for (const zone of [1, 32, 60]) {
+      const name = 'EPSG:' + (32700 + zone)
+      const ref = proj4('EPSG:4326', name)
+      const p = createTransform(name, 'EPSG:4326')
+      const center = 6 * zone - 183
+      const sign = zone === 60 ? -1 : 1
+      const bad = new Set([0, 3, 7, 8, 9, 2047, 2048, 32767, 32768, 65535, 65536, 70009])
+      for (let i = 4087; i < 4151; i++) bad.add(i)
+      for (const inverse of [false, true]) {
+        const expected = new Float64Array(70010 * 2)
+        data.fill(-99)
+        for (let i = 0; i < expected.length / 2; i++) {
+          const ll = [center + sign * (bad.has(i) ? 8 : (i % 100) / 100), -33 + (i % 53) * 0.001]
+          const xy = ref.forward(ll.slice())
+          data.set(inverse ? ll : xy, 2 * i)
+          expected.set(inverse ? xy : ref.inverse(xy), 2 * i)
+        }
+        const out = await batch[inverse ? 'inverse' : 'forward'](p, expected.length / 2)
+        assert.equal(out.length, expected.length)
+        assert.ok(data.subarray(expected.length).every(x => x === -99))
+        for (let i = 0; i < out.length; i += 2) {
+          const err = Math.hypot(out[i] - expected[i], out[i+1] - expected[i+1])
+          assert.ok(err * (inverse ? 1 : 112000) < 0.0001)
+          if (bad.has(i / 2)) assert.equal(err, 0)
+        }
+      }
+    }
+  } finally {
+    batch.close()
+  }
+})
+
+test('checked SIMD rejects non-finite coordinates in every bulk and tail lane', () => {
+  const p = createTransform('EPSG:4326', 'EPSG:32632')
+  for (const inverse of [false, true]) {
+    const convert = inverse ? p.inverseBatch : p.forwardBatch
+    for (const bad of [NaN, Infinity, -Infinity]) {
+      for (let at = 0; at < 46; at++) {
+        const input = new Float64Array(46)
+        for (let i = 0; i < input.length; i += 2) {
+          input[i] = inverse ? 500000 : 9
+          input[i+1] = inverse ? 10000 : 1
+        }
+        input[at] = bad
+        assert.throws(() => convert(input))
+      }
+    }
   }
 })
