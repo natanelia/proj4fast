@@ -25,12 +25,12 @@
 </section>
 <div class="stats">
   <div class="wrap">
-    <a href="#performance"><strong>2.68 <em>ms</em></strong><span>5M points · WGS84 → UTM</span></a>
-    <a href="#performance"><strong>365<em>×</em></strong><span>Throughput vs. reused proj4js</span></a>
+    <a href="#performance"><strong>{{forwardMs}} <em>ms</em></strong><span>5M random points · WGS84 → UTM</span></a>
+    <a href="#performance"><strong>{{speedup}}<em>×</em></strong><span>Throughput vs. reused proj4js</span></a>
     <a href="./docs.html#accuracy"><strong>0.06945 <em>mm</em></strong><span>Max observed UTM error¹</span></a>
   </div>
 </div>
-<div class="wrap context">Warm Chrome on an M3 Pro, 11 workers, shared data in place. ¹ Forward error against PROJ, rounded up.</div>
+<div class="wrap context">Chrome on an M3 Pro, {{workers}} workers, shared data in place. ¹ Forward error against PROJ, rounded up.</div>
 <section class="wrap example" id="example">
   <div>
     <div class="eyebrow">01 / Live example</div>
@@ -53,10 +53,10 @@
   <div class="wrap">
     <div class="eyebrow">02 / Benchmarks</div>
     <h2>Five million points, one zone.</h2>
-    <p>Median time per batch of random points in UTM 32N. Lower is faster.</p>
+    <p>Median time per batch in UTM zone 32N. Bars show proj4fast time. Speedups compare against a reused proj4js converter.</p>
     <div class="switch"><button aria-pressed="true" data-dir="forward">WGS84 → UTM</button><button aria-pressed="false" data-dir="inverse">UTM → WGS84</button></div>
     <div id="chart" aria-live="polite">{{chart}}</div>
-    <p class="note">Chrome 158 · Apple M3 Pro · 11 workers · relaxed SIMD · proj4js 2.23.0. Warm shared pool. Setup took 24.74 ms. Timings vary by device and browser.</p>
+    <p class="note">Chrome {{chrome}} · Apple M3 Pro · {{workers}} workers · relaxed SIMD · proj4js {{proj4}}. The warm pool converts shared data in place. Timings exclude setup and copies.</p>
     <a class="link" href="./docs.html#performance">Methodology and raw timings →</a>
   </div>
 </section>

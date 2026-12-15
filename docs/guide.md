@@ -185,7 +185,7 @@ Random inputs span 6°–12° E and 0°–84° N. The cluster narrows the latitu
 
 ### Earlier full API measurements
 
-These tables and the homepage chart preserve the earlier run for comparison, including setup and copying costs. The current checked UTM path loads the general engine lazily.
+These tables preserve the earlier run for comparison, including setup and copying costs. The homepage chart uses the shared-memory measurements above. The current checked UTM path loads the general engine lazily.
 
 Headless Chrome 158 on an Apple M3 Pro, 11 workers, relaxed SIMD, proj4js 2.23.0. The full run used 5,000,000 random points in zone 32N for **every** row in both directions. Values are medians after warmup, with output written for every point. Throughput is hardware and browser dependent.
 

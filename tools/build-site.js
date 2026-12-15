@@ -41,18 +41,42 @@ await write('bench/index.html', page('Playground · proj4fast', await read('benc
   <script src="./proj4.js"></script>
   <script type="module" src="./page.js"></script>`,
 }))
-const { rows } = await json('bench/results-shared.json')
-const methods = { cached: 'Reused proj4js', scalar: 'Scalar calls', typed: 'Typed arrays',
-  copied: 'Shared pool + copies', resident: 'Shared pool in place' }
-const chart = ['forward', 'inverse'].map(dir => {
-  const ms = method => rows.find(r => r.direction === dir && r.method === method).ms
-  return '<div data-series="' + dir + '"' + (dir === 'inverse' ? ' hidden' : '') + '>' +
-    Object.entries(methods).map(([key, title]) =>
-      '<div class="bar"><span>' + title + '</span><div><i style="width:' +
-      (100 * ms(key) / ms('cached')) + '%"></i></div><strong>' + ms(key).toFixed(2) +
-      ' ms</strong></div>').join('') + '</div>'
+// Keep the headline and both chart directions on the same measured run.
+const { meta, rows } = await json('bench/ceiling-shared.json')
+if (meta.count !== 5000000 || meta.transport !== 'shared' || meta.backend !== 'relaxed-simd') {
+  throw new Error('The homepage requires a shared, relaxed SIMD run with five million points')
+}
+const layouts = { random: 'Random points', cluster: 'Clustered points', grid: 'Regular grid' }
+const directions = ['forward', 'inverse']
+const timings = directions.flatMap(direction => Object.entries(layouts).map(([layout, label]) => {
+  const row = rows.find(r => r.direction === direction && r.layout === layout)
+  const ms = row?.results.find(r => r.version === 'current' && r.method === 'utm')?.ms
+  const cached = row?.cachedMs
+  if (![ms, cached].every(value => Number.isFinite(value) && value > 0)) {
+    throw new Error(`Missing or invalid UTM benchmark for ${direction} ${layout}`)
+  }
+  return { direction, layout, label, ms, cached, speedup: Math.round(cached / ms) }
+}))
+const headline = timings.find(t => t.direction === 'forward' && t.layout === 'random')
+const longest = Math.max(...timings.map(t => t.ms))
+const chart = directions.map(direction => {
+  const bars = timings.filter(t => t.direction === direction).map(t => `
+    <div class="bar" data-layout="${t.layout}">
+      <span>${t.label}</span>
+      <div aria-hidden="true"><i style="width:${100 * t.ms / longest}%"></i></div>
+      <strong>${t.ms.toFixed(3)} ms</strong>
+      <small>proj4js ${t.cached.toFixed(3)} ms</small>
+      <b>${t.speedup}×</b>
+    </div>`).join('')
+  return `<div data-series="${direction}"${direction === 'inverse' ? ' hidden' : ''}>${bars}</div>`
 }).join('')
-const home = (await read('site/home.html')).replace('{{chart}}', chart)
+const home = (await read('site/home.html'))
+  .replace('{{chart}}', chart)
+  .replace('{{forwardMs}}', headline.ms.toFixed(3))
+  .replace('{{speedup}}', headline.speedup)
+  .replaceAll('{{workers}}', meta.workers)
+  .replace('{{chrome}}', meta.chrome.split('.')[0])
+  .replace('{{proj4}}', meta.proj4)
   .replace('{{version}}', (await json('package.json')).version)
 await write('index.html', page('proj4fast · Coordinate transforms for the web', home))
 
